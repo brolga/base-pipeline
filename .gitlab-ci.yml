@@ -2,3 +2,7 @@ include: 'build-scan-push.yml'
 
 stages:
   - build
+
+images:push:
+    variables:
+      EXTRA_TAGS: test
