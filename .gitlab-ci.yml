@@ -2,3 +2,14 @@ include: 'build-scan-push.yml'
 
 stages:
   - build
+
+.build:
+  stage: build
+  parallel:
+    matrix:
+      - IMAGE_DIR:
+          - $CI_PROJECT_DIR
+        IMAGE_NAME:
+          - $CI_PROJECT_NAME
+      - IMAGE_NAME:
+          - kaniko-trivy
