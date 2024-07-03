@@ -54,6 +54,16 @@ images:build:
       fi
 
       BUILD_CONTEXT=${IMAGE_DIR}
+    - |
+      CACHE_OPTIONS=""
+      if [ "${CACHE_ENABLED:-1}" -eq 1 ]; then
+        CACHE_DEFAULT=$CI_REGISTRY_IMAGE/$IMAGE_NAME${VARIANT+-$VARIANT}/kaniko-cache
+        CACHE_OPTIONS="--cache=true"
+
+        if [ "${CACHE_NODEFAULT_REPO:-0}" -eq 0 ]; then
+          CACHE_OPTIONS="$CACHE_OPTIONS --cache-repo=${CACHE_OVERRIDE:-$CACHE_DEFAULT}"
+        fi
+      fi
 
     - echo "build image with name '$IMAGE_NAME' in directory '$BUILD_CONTEXT'"
 
@@ -70,8 +80,7 @@ images:build:
         --build-arg IMAGE_BUILD_VERSION=$IMAGE_BUILD_VERSION \
         --build-arg IMAGE_BUILD_SHA=$CI_COMMIT_SHORT_SHA \
         $destination_args \
-        --cache=true \
-        --cache-repo=$CI_REGISTRY_IMAGE/$IMAGE_NAME${VARIANT+-$VARIANT}/kaniko-cache \
+        $CACHE_OPTIONS \
         --label "org.opencontainers.image.source=${CI_PROJECT_URL}" \
         --label "org.opencontainers.image.revision=${CI_COMMIT_SHA}" \
         --label "org.opencontainers.image.version=${tag}"
@@ -124,7 +133,7 @@ images:push:
     - job: images:check
       artifacts: false
   script:
-    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - crane auth login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - |
       for tag in $CI_COMMIT_SHA $EXTRA_TAGS
       do
