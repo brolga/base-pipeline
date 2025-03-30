@@ -43,4 +43,4 @@ In the initial phase, multiple parallel branches and merge requests often exist.
 This schematic description provides an overview of the functionality. Numerous minor features have been integrated into this pipeline process over the past three years through a continuous improvement process.
 
 
-![Digram Base Pipeline](base-pipeline.svg)
+![Diagram Base Pipeline](base-pipeline.svg)
