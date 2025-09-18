@@ -13,7 +13,7 @@ stages:
     matrix:
       - IMAGE_NAME:
         - release-tools
-        - kaniko-trivy
+        - buildah-trivy
       - IMAGE_NAME: base-pipeline
         IMAGE_DIR: "."
 # ensure that we can build ourselves with the new kaniko-trivy image
