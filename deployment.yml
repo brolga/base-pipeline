@@ -108,9 +108,8 @@ deployment:start:staging:
     KUBE_NAMESPACE: $KUBE_NAMESPACE_STAGING
     INGRESS_BASE_URL: $CI_PROJECT_NAME.stg.teuto.dev
     VERSION: main-$CI_COMMIT_SHA
-  only:
-    refs:
-      - main
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment:
     name: staging
     url: https://$INGRESS_BASE_URL
@@ -169,9 +168,8 @@ deployment:stop-manual:staging:
   <<: *stop_manual
   variables:
     KUBE_NAMESPACE: $KUBE_NAMESPACE_STAGING
-  only:
-    refs:
-      - main
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment:
     name: staging
     action: stop
