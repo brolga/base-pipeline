@@ -1,3 +1,9 @@
+spec:
+  inputs:
+    version:
+      default: ''
+---
+
 variables:
   PIPELINE_IMAGE_VERSION: latest
 
@@ -10,6 +16,7 @@ create-release:
   variables:
     GIT_STRATEGY: clone # clone entire repo instead of reusing workspace
     GIT_DEPTH: 0 # avoid shallow clone to give cliff all the info it needs
+    VERSION: $[[ inputs.version ]]
   script:
     # check for given VERSION, if not provided increase patch version by 1
     - |

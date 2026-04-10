@@ -1,6 +1,13 @@
+spec:
+  inputs:
+    allow-npm-audit-to-fail:
+      default: "no"
+      options: ["no", "yes"]
+---
+
 variables:
   NPM_AUDIT_LEVEL: critical
-  ALLOW_NPM_AUDIT_TO_FAIL: "0"
+  ALLOW_NPM_AUDIT_TO_FAIL: $[[ inputs.allow-npm-audit-to-fail ]]
 
 npm-audit:
   stage: .pre
@@ -37,6 +44,12 @@ npm-audit:
       }
   script:
     - |
+      # map old 0/1 to no/yes to not make this a breaking change
+      if [ "$ALLOW_NPM_AUDIT_TO_FAIL" == "1" ]
+      then
+        ALLOW_NPM_AUDIT_TO_FAIL="yes"
+      fi
+      
       PROJECT_DIR=$CI_PROJECT_DIR
 
       # npm projects
@@ -83,7 +96,7 @@ npm-audit:
       # can be used to succeed the npm audit job
       # BUT IT SHOULD BE USED WITH CARE !!!!
       ALLOW_NPM_AUDIT_FAIL_COMMIT_TRAIL=$(echo $CI_COMMIT_MESSAGE | grep -o -E 'allow-npm-audit-to-fail: (.+)' | awk -F': ' '{print $2}')
-      if [ "$ALLOW_NPM_AUDIT_TO_FAIL" -eq 0 ] && [ "$ALLOW_NPM_AUDIT_FAIL_COMMIT_TRAIL" != "true" ]; then
+      if [ "$ALLOW_NPM_AUDIT_TO_FAIL" == "yes" ] && [ "$ALLOW_NPM_AUDIT_FAIL_COMMIT_TRAIL" != "true" ]; then
         exit $FAIL
       else
         # return success in case npm audit is allowed to fail

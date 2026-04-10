@@ -1,3 +1,11 @@
+
+spec:
+  inputs:
+    perform-upgrade-test:
+      default: "yes"
+      options: ["yes", "no"]
+---
+
 variables:
   KUBE_NAMESPACE_FEATURE: $CI_PROJECT_ID-$CI_ENVIRONMENT_SLUG-$CI_MERGE_REQUEST_IID
   KUBE_NAMESPACE_STAGING: $CI_PROJECT_NAME
@@ -67,7 +75,7 @@ deployment:start:feature:
   variables:
     KUBE_NAMESPACE: $KUBE_NAMESPACE_FEATURE
     INGRESS_BASE_URL: $CI_COMMIT_REF_SLUG.$CI_PROJECT_NAME.dev.teuto.dev
-    PERFORM_UPGRADE_TEST: "1"
+    PERFORM_UPGRADE_TEST: $[[ inputs.perform-upgrade-test ]]
     RELEASE_NAME: "feature"
   before_script:
     - kubectl create namespace $KUBE_NAMESPACE || true
@@ -75,8 +83,13 @@ deployment:start:feature:
     - *deploy_functions
     - |
       setup_gpg_agent
+      # map old 0/1 to no/yes to not make this a breaking change
+      if [ "$PERFORM_UPGRADE_TEST" == "1" ]
+      then
+        PERFORM_UPGRADE_TEST="yes"
+      fi
       # if main is broken, "git commit --trailer=skip-upgrade-test=true" can be used to skip upgrade tests for that MR
-      if [ "$PERFORM_UPGRADE_TEST" -eq 1 ] && [ "$(git log -1 --format='%(trailers:key=skip-upgrade-test,valueonly)')" != "true" ]; then
+      if [ "$PERFORM_UPGRADE_TEST" == "yes" ] && [ "$(git log -1 --format='%(trailers:key=skip-upgrade-test,valueonly)')" != "true" ]; then
         git config --global --add safe.directory $CI_PROJECT_DIR
         git fetch origin $CI_MERGE_REQUEST_DIFF_BASE_SHA
         git worktree remove .git/worktree/merge-base || true
